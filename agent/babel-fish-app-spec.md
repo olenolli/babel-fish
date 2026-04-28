@@ -35,15 +35,24 @@ The app has simple and easy to read UI which is well usable with mobile phone si
 - If possible runs local on mobile phone, and only backend it needs is the LLM API
 - typescript
 - pnpm
+- vue 3
 
 ## Implementation techniques
 
 Save all these into AGENTS.md in the project root directory.
 
-- use karpathy-guidelines
+- use karpathy-guidelines skill
 - Use TDD
 - Save plan and each plan iteration into agent/ -folder in the project root directory with incremental version number postfix
 - generate also README.md for humans
-- generate AGENTS.md fir coding agents
+- generate AGENTS.md for coding agents
 - when doing commit or PR describe the "why", not "what" in the message. Ask me to elaborate or confirm, if you're not sure what is the "why" of this commit/PR
+- split PRs into rebased commits by category:
+  - documentation
+  - CI and infrastructure
+  - module 1
+  - module 2
+  - ...
+  - module N
+  - Agent related: context files, skills, etc.
 - separate system prompts needed to guide LLM into their own module
