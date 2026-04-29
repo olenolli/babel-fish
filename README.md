@@ -77,6 +77,14 @@ pnpm build   # outputs to dist/; includes PWA service worker
 pnpm preview # serve dist/ locally
 ```
 
+## Known Limitations
+
+**Translation context window** — each request includes the 2 most recent turns (4 alternating messages) as context. This is enough to handle short follow-up replies ("yes", "and you?") but older conversation history is not sent to the model.
+
+**Voice synthesis is fire-and-forget** — TTS uses the Web Speech API's `onstart`/`onend` events to track speaking state. If the browser fails mid-utterance or the `cancel()` call is a no-op (e.g., the synthesis engine is in a bad state), the UI state resets anyway. There is no error propagation for synthesis failures.
+
+**Test coverage of voice mocks** — the test suite mocks `SpeechRecognition` and `SpeechSynthesis` at the API boundary. The `SpeechSynthesisVoice` mock does not include extended properties (`voiceURI`, `localService`, etc.). A future voice-picker feature would need to extend `tests/setup.ts` with richer voice data.
+
 ## Architecture
 
 See `AGENTS.md` for module layout and key design decisions. See `agent/plan-v1.md` for the full implementation plan.

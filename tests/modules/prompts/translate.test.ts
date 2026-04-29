@@ -80,7 +80,7 @@ describe('buildTranslateRequest', () => {
     expect(result.messages[result.messages.length - 1]!.role).toBe('user')
   })
 
-  it('limits history to 4 most recent turns', () => {
+  it('limits history to 4 most recent messages (2 turns)', () => {
     const history = Array.from({ length: 10 }, (_, i) => ({
       role: (i % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant',
       content: `msg ${i}`,

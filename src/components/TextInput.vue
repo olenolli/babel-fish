@@ -43,9 +43,9 @@ async function onSubmit() {
   if (!trimmed) return
 
   submitting.value = true
-  text.value = ''
   try {
     const turn = await translate(trimmed, 'text')
+    text.value = ''
     conversation.addTurn(turn)
     if (speakAloud.value) {
       speak(turn.output, BCP47_FOR[turn.targetLang])

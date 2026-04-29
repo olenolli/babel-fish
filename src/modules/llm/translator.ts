@@ -27,7 +27,7 @@ export async function translate(text: string, mode: Turn['mode']): Promise<Turn>
 
   budget.assertOk()
 
-  const history = conversation.recentTurns(4).flatMap((t) => [
+  const history = conversation.recentTurns(2).flatMap((t) => [
     { role: 'user' as const, content: t.input },
     { role: 'assistant' as const, content: t.output },
   ])
@@ -56,6 +56,8 @@ export async function translate(text: string, mode: Turn['mode']): Promise<Turn>
     throw new TranslatorError(e.message ?? 'Network error. Check your connection.')
   }
 
+  budget.record(response.usage, settings.model)
+
   if (response.stop_reason !== 'tool_use') {
     throw new TranslatorError('Unexpected model response. Please try again.')
   }
@@ -66,8 +68,6 @@ export async function translate(text: string, mode: Turn['mode']): Promise<Turn>
   }
 
   const input = toolBlock.input as { detected_language: Language; translation: string }
-
-  budget.record(response.usage, settings.model)
 
   const sourceLang = input.detected_language
   const targetLang = sourceLang === settings.langA ? settings.langB : settings.langA
