@@ -21,6 +21,33 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       devOptions: { enabled: true },
+      manifest: {
+        name: 'My Babel Fish App',
+        short_name: 'Babel Fish',
+        description: 'Real-time bilingual translator — speak or type, auto-detected.',
+        theme_color: '#2563eb',
+        background_color: '#f8f8f6',
+        display: 'standalone',
+        start_url: '/',
+        icons: [
+          {
+            src: 'favicon.svg',
+            sizes: 'any',
+            type: 'image/svg+xml',
+            purpose: 'any maskable',
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,ico,svg,png,woff2}'],
+        runtimeCaching: [
+          {
+            // Never cache Anthropic API responses — privacy + key security.
+            urlPattern: /^https:\/\/api\.anthropic\.com\//,
+            handler: 'NetworkOnly',
+          },
+        ],
+      },
     }),
   ],
   resolve: {
