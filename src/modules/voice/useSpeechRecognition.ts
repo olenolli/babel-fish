@@ -4,16 +4,37 @@ import type { BCP47 } from '@/types'
 // Estonian has no reliable Web Speech API support on any major browser.
 const UNSUPPORTED_LANGS: Set<BCP47> = new Set(['et-EE'])
 
-type SpeechRecognitionCtor = typeof SpeechRecognition
+// TypeScript's lib.dom.d.ts lacks SpeechRecognitionEvent / SpeechRecognitionErrorEvent.
+interface SpeechRecognitionResultItem {
+  transcript: string
+  confidence: number
+}
+interface SpeechRecognitionResultList {
+  readonly length: number
+  item(index: number): SpeechRecognitionResultItem[] & { isFinal: boolean }
+  [index: number]: (SpeechRecognitionResultItem[] & { isFinal: boolean }) | undefined
+}
+interface SpeechRecognitionEvent {
+  results: SpeechRecognitionResultList
+}
+interface SpeechRecognitionErrorEvent {
+  error: string
+}
+type SpeechRecognitionInstance = {
+  lang: string
+  continuous: boolean
+  interimResults: boolean
+  onresult: ((e: SpeechRecognitionEvent) => void) | null
+  onerror: ((e: SpeechRecognitionErrorEvent) => void) | null
+  onend: (() => void) | null
+  start(): void
+  stop(): void
+  abort(): void
+}
 
-function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
+function getSpeechRecognitionCtor(): (new () => SpeechRecognitionInstance) | null {
   if (typeof window === 'undefined') return null
-  return (
-    (window as Window & { SpeechRecognition?: SpeechRecognitionCtor }).SpeechRecognition ??
-    (window as Window & { webkitSpeechRecognition?: SpeechRecognitionCtor })
-      .webkitSpeechRecognition ??
-    null
-  )
+  return window.SpeechRecognition ?? window.webkitSpeechRecognition ?? null
 }
 
 export function useSpeechRecognition() {
@@ -21,7 +42,7 @@ export function useSpeechRecognition() {
   const transcript = ref('')
   const error = ref<string | null>(null)
 
-  let recognition: SpeechRecognition | null = null
+  let recognition: SpeechRecognitionInstance | null = null
 
   function supportedFor(lang: BCP47): boolean {
     if (UNSUPPORTED_LANGS.has(lang)) return false
