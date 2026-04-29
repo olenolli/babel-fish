@@ -1,0 +1,9 @@
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import piniaPersistedstate from 'pinia-plugin-persistedstate'
+import App from './App.vue'
+
+const pinia = createPinia()
+pinia.use(piniaPersistedstate)
+
+createApp(App).use(pinia).mount('#app')
